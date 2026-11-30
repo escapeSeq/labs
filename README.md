@@ -1,4 +1,4 @@
-# Chi3-labs
+# Labs
 
 Educational labs on nonlinear analog physics, analog computing, how small
 neural nets **train** versus **use** what they learned, how a pack of drones
