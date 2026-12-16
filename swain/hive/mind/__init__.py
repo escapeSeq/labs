@@ -1,0 +1,1 @@
+"""Leaderless hive-mind primitives."""

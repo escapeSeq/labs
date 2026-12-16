@@ -1,0 +1,23 @@
+services:
+  hive:
+    build: .
+    image: hive-crazyflie:local
+    ports:
+      - "8090:8090"
+    environment:
+      HIVE_N: ${HIVE_N:-8}
+      HIVE_SCENARIO: ${HIVE_SCENARIO:-mixed}
+      HIVE_SEED: ${HIVE_SEED:-1}
+    volumes:
+      - ./web:/app/web
+    restart: unless-stopped
+
+  bench:
+    build: .
+    image: hive-crazyflie:local
+    profiles: ["bench"]
+    environment:
+      HIVE_N: ${HIVE_N:-12}
+      HIVE_SCENARIO: ${HIVE_SCENARIO:-mixed}
+      HIVE_SEED: ${HIVE_SEED:-1}
+    command: ["python", "-m", "hive.cli", "bench", "--n", "${HIVE_N:-12}", "--seconds", "${HIVE_SECONDS:-15}"]

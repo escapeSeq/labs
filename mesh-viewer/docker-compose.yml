@@ -1,0 +1,23 @@
+services:
+  mesh-viewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mesh-viewer:latest
+    container_name: mesh-viewer
+    ports:
+      - "8000:8000"
+    volumes:
+      # Source meshes are mounted read-only into the container.
+      - ./models:/app/models:ro
+      # Generated LOD files are cached in a named volume so they survive
+      # restarts and don't get regenerated on every boot.
+      - lod-cache:/app/cache
+    environment:
+      MODELS_DIR: /app/models
+      CACHE_DIR: /app/cache
+      STATIC_DIR: /app/static
+    restart: unless-stopped
+
+volumes:
+  lod-cache:

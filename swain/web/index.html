@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hive — Crazyflie 2.1</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="mark">⬡</span>
+      <div>
+        <h1>HIVE</h1>
+        <p>Bitcraze Crazyflie 2.1 · leaderless swarm</p>
+      </div>
+    </div>
+    <div class="clock" id="clock">t = 0.0s</div>
+  </header>
+
+  <aside>
+    <label>Swarm size <strong id="nLabel">8</strong></label>
+    <input id="nSlider" type="range" min="3" max="100" value="8" />
+    <div class="row">
+      <button id="applyN">Apply N</button>
+      <button id="pause">Pause</button>
+    </div>
+    <p class="hint">Adds or removes airframes in place. Spacebar also pauses. Click a drone to inspect it.</p>
+    <label>Map area <strong id="areaLabel">400 m² · 20×20 m</strong></label>
+    <input id="areaSlider" type="range" min="100" max="2500" step="25" value="400" />
+    <label>Targets <strong id="tgtLabel">4</strong></label>
+    <input id="tgtSlider" type="range" min="1" max="16" value="4" />
+    <label>Obstacles <strong id="obsLabel">24</strong></label>
+    <input id="obsSlider" type="range" min="0" max="80" value="24" />
+    <label>Target radius <strong id="radLabel">1 m</strong></label>
+    <input id="radSlider" type="range" min="1" max="80" step="1" value="1" />
+    <div class="row">
+      <button id="applyWorld">Apply map</button>
+    </div>
+    <p class="hint">Changes the floor without resetting the swarm or the current mission.</p>
+    <label>Mission command</label>
+    <select id="missionKind">
+      <option value="seek">Seek — find all targets</option>
+      <option value="recon">Reconnaissance — map around all targets</option>
+      <option value="patrol">Patrol — perimeter watch</option>
+    </select>
+    <div class="row">
+      <button id="missionStart" class="primary">Start</button>
+      <button id="missionSuspend">Suspend</button>
+    </div>
+    <div class="row">
+      <button id="missionResume">Resume</button>
+      <button id="missionAbort" class="danger">Abort</button>
+    </div>
+    <p class="hint" id="missionStatus">Idle — waiting for command</p>
+    <label>Scenario</label>
+    <select id="scenario">
+      <option value="mixed">mixed</option>
+      <option value="warehouse">warehouse / map</option>
+      <option value="search">search / auction</option>
+      <option value="flock">flock / fields</option>
+      <option value="relay">relay / mesh</option>
+    </select>
+    <div class="row">
+      <button id="reset">Reset</button>
+      <button id="fail" class="danger">Fail random</button>
+    </div>
+    <fieldset>
+      <legend>Layers</legend>
+      <label><input type="checkbox" id="lyOcc" checked /> mapped ground</label>
+      <label><input type="checkbox" id="lyObstacles" checked /> obstacles</label>
+      <label><input type="checkbox" id="lyMesh" checked /> radio mesh</label>
+      <label><input type="checkbox" id="lyLanes" checked /> detour lanes</label>
+      <label><input type="checkbox" id="lyIntent" checked /> intents</label>
+      <label><input type="checkbox" id="lyTargets" checked /> target rings</label>
+      <label><input type="checkbox" id="lyVision" /> camera rays</label>
+      <label><input type="checkbox" id="lyRanger" /> ranger rays</label>
+      <label><input type="checkbox" id="lySlam" /> SLAM landmarks</label>
+    </fieldset>
+    <dl id="metrics"></dl>
+    <section id="inspect" hidden>
+      <h2>Inspect <span id="inspectId"></span></h2>
+      <dl id="inspectDl"></dl>
+      <div class="row">
+        <button id="failSelected" class="danger">Fail this drone</button>
+        <button id="clearInspect">Close</button>
+      </div>
+    </section>
+    <p class="hint">The swarm hovers until you start a mission. Starting a new command aborts the one that is flying. Seek lays a trail of stations out from the ground station, spaced for radio rather than for sensor overlap, so holding the link home costs as few drones as possible; every drone left over opens another spoke on its own slice of the floor. Each spoke turns like a radar hand, and only turns while its trail is unbroken. Blocked drones route around a crate by way of a peer, since floor another drone is flying is known clear. The first drone to see a wall shouts the hit down the mesh the same tick, and keeps broadcasting the via it is actually flying, so the rest of the pack turn onto that lane instead of discovering the same face one by one. Reconnaissance splits the swarm into squads, one per target: each squad parks just enough drones on the line home to hand the signal back to base and spends the rest mapping the disk, and a second target is only opened once the swarm can pay for its own trail. Perimeter watch walks each ring until it has been fully circled, then takes the next target its own watchers can hear across. It keeps nobody back to hold a line to base — every drone on the watch walks a perimeter, and the swarm is free to work out of radio reach of the ground station. Because a charge is spent deaf, a drone leaving the watch first books where and when it will rejoin: the ring it was walking, read forward to the bearing that ring should have turned to by the time it is back. It flies to that spot off charge and waits. If the watch is still on that ring the arc comes round to it; if the watch has moved on, the nearest few string themselves out at radio spacing to collect it while the rest close the gaps they leave, and a pickup out of reach of that line turns the whole watch around. Drones RTB when battery versus distance to the ground station says they must, then sit on the apron and charge, and go back out the moment the pack is full. A mission always launches the whole apron at once; what keeps the floor covered is the charge rotation. Each airframe holds a slot in the turn order and cuts its first sortie shorter than the slot before it, so its short charge puts it back up while the others are still out, and the swarm ends up evenly out of step with roughly half of it in the air. Nobody hands in the sky, though — the last drone up stays up.</p>
+  </aside>
+
+  <main>
+    <canvas id="view"></canvas>
+    <div class="legend">
+      <span class="swatch mapped"></span> mapped ground
+      <span class="swatch obs"></span> obstacle
+      <span class="swatch lane"></span> detour lane
+      <span class="swatch drone"></span> drone
+      <span class="swatch relay"></span> relay ring
+      <span class="swatch leader"></span> leader ring
+      <span class="swatch target"></span> open target
+      <span class="swatch done"></span> done target
+      <span class="swatch vision"></span> camera
+      <span class="swatch ranger"></span> ranger
+      <span class="swatch gs"></span> ground station
+    </div>
+    <div id="pausedBanner" hidden>PAUSED</div>
+    <div id="viewControls">
+      <span id="viewHud">1.0×</span>
+      <button id="resetView" type="button" hidden>Reset view</button>
+      <span class="hint">scroll zoom · drag pan · double-click reset</span>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+# Hive mind swarm — Bitcraze Crazyflie 2.1
+swarm:
+  n: 8
+  seed: 1
+  takeoff_z_m: 0.8
+  spawn_spacing_m: 0.55
+
+scenario: mixed # warehouse | search | flock | relay | mixed
+
+crazyflie:
+  model: "Crazyflie 2.1"
+  sku: "114991551"
+  mass_kg: 0.029
+  size_m: [0.092, 0.092, 0.029]
+  max_payload_kg: 0.015
+  battery_mah: 250
+  battery_v: 3.7
+  flight_time_s: 420
+  # A 250 mAh pack on the charging deck takes about as long to fill as it
+  # lasts in the air, so a drone home for a refill misses roughly one sortie.
+  charge_time_s: 420
+  # Flow deck often caps ~2 m/s; 3 m/s is still a gentle CF cruise and
+  # lets a 160 m floor be crossed before the 250 mAh pack is empty.
+  max_speed_mps: 3.0
+  max_accel_mps2: 5.0
+  vel_tau_s: 0.12
+  collision_radius_m: 0.08
+  hover_z_m: 0.8
+
+sensing:
+  # Multi-ranger deck (VL53L1X) + Flow deck v2 down-ranging
+  ranger_range_m: 4.0
+  down_range_m: 2.0
+  camera_range_m: 4.0
+  camera_fov_deg: 80
+  camera_beams: 7
+  directions: 5 # F B L R U
+
+radio:
+  # 2.4 GHz ISM. Indoor clutter is far below the 1 km Crazyradio PA LOS figure.
+  band: "2.4GHz"
+  range_m: 8.0
+  # Start closing the gap at this fraction of range so one hop never drops.
+  keep_frac: 0.38
+  ground_station: [0.0, 0.0, 1.2]
+  gossip_hz: 10.0
+
+occupancy:
+  resolution_m: 0.4
+  display_res_m: 1.0
+  local_radius_m: 6.0
+  sync_radius_m: 8.0
+  patch_voxels: 4
+
+intent:
+  horizon_s: 2.0
+  expire_s: 3.0
+  yield_margin_m: 0.8
+
+auction:
+  w_distance: 1.0
+  w_battery: 2.5
+  w_payload: 0.4
+  claim_hold_s: 8.0
+
+potential:
+  ka: 2.4
+  kr: 2.8
+  ks: 1.4
+  kc: 0.40
+  obstacle_d0_m: 1.6
+  separate_d0_m: 1.1
+  cohesion_radius_m: 6.5
+  goal_saturate_m: 8.0
+
+election:
+  timeout_s: 2.5
+  heartbeat_s: 0.8
+
+slam:
+  noise_std_m: 0.12
+  merge_gate_m: 0.9
+
+mesh:
+  hello_period_s: 0.4
+  # A link is only believed while HELLOs keep proving it, so a swarm that flies
+  # past radio reach of base knows it has lost the link instead of routing to a
+  # station it can no longer hear.
+  link_ttl_s: 2.0
+  relay_battery_min: 0.40
+  # The pack level a sortie normally ends on, which is also what the pad's
+  # rotation reckons a full turn of the cycle from.
+  rtb_battery: 0.15
+  land_battery: 0.05
+  # Do not send a drone back out on a part-charged pack; it would only turn
+  # straight around.
+  launch_battery: 0.90
+
+world:
+  area_m2: 400
+  size_m: [20.0, 20.0, 4.0]
+  n_targets: 4
+  n_obstacles: 24
+  n_landmarks: 18
+
+mission:
+  # Target is done when free space within this radius is fully sensed.
+  complete_radius_m: 1.0
+  # Coarsest sample spacing. Small radii use occupancy resolution instead.
+  coverage_res_m: 2.0
+  complete_frac: 1.0
+  # 2× Multi-ranger range: left+right beams tile the floor.
+  search_lane_m: 8.0
+  search_step_m: 6.0

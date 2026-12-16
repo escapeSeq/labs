@@ -1,0 +1,9 @@
+.git
+**/.git
+**/node_modules
+frontend/dist
+backend/__pycache__
+**/__pycache__
+cache
+models
+*.md
