@@ -63,6 +63,12 @@ A Caddy proxy sits in front of the labs so they share one origin.
 | [`/waves/`](apps/wave-rider-lab) | Gerstner sea stack and strip-theory seakeeping: heave and pitch on a live hull |
 | [`/drone/`](apps/drone-attitude-lab) | Quadrotor attitude: Euler angles, quaternions, rotation vectors, gimbal lock, rotor forces and torques |
 
+## Standalone projects
+
+| Folder | Project |
+| --- | --- |
+| [`kulturminner/`](kulturminner) | Map explorer and MCP server for Norwegian cultural heritage data from Riksantikvaren's open API (api.ra.no). Not behind the proxy; it has its own Railway project |
+
 ## Quick start
 
 ```bash

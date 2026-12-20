@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kulturminner – Norwegian heritage explorer</title>
+  <meta name="description" content="Explore Norway's registered cultural heritage on a map, with open data from Riksantikvaren.">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="panel" aria-label="Search and results">
+      <header class="brand">
+        <h1>Kulturminner</h1>
+        <p>Norway's registered cultural heritage, from Riksantikvaren's open data.</p>
+      </header>
+
+      <section id="search-view" class="view">
+        <form id="search-form" class="controls" autocomplete="off">
+          <label class="field">
+            <span>Dataset</span>
+            <select id="collection"></select>
+          </label>
+          <p id="collection-desc" class="hint"></p>
+
+          <label class="field" id="q-field">
+            <span>Name contains</span>
+            <input id="q" type="search" placeholder="e.g. stavkirke" maxlength="200">
+          </label>
+
+          <div id="filters"></div>
+
+          <div class="row">
+            <button type="button" id="add-filter" class="link">+ Add a field filter</button>
+            <button type="submit" class="primary">Search</button>
+          </div>
+
+          <label class="check" id="inview-field">
+            <input type="checkbox" id="inview" checked>
+            <span>Only within the map view</span>
+          </label>
+        </form>
+
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <ol id="results" class="results"></ol>
+        <button type="button" id="more" class="more" hidden>Load more</button>
+      </section>
+
+      <section id="detail-view" class="view" hidden>
+        <button type="button" id="back" class="link back">← Back to results</button>
+        <article id="detail"></article>
+      </section>
+
+      <footer class="foot">
+        Data: <a href="https://api.ra.no" target="_blank" rel="noopener">api.ra.no</a> (Riksantikvaren),
+        <a href="https://data.norge.no/nlod" target="_blank" rel="noopener">NLOD</a> licence.
+        For AI assistants: MCP server at <code>/mcp</code>.
+      </footer>
+    </aside>
+
+    <main id="map" aria-label="Map"></main>
+  </div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

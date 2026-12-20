@@ -1,0 +1,23 @@
+{
+  "name": "kulturminner",
+  "version": "1.0.0",
+  "description": "Map and search explorer for Norwegian cultural heritage data from Riksantikvaren's open API (api.ra.no)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "compression": "^1.7.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.0.0",
+    "leaflet": "^1.9.4",
+    "zod": "^4.6.7"
+  }
+}
